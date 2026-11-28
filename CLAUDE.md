@@ -1,0 +1,48 @@
+# Restaurante Estação Araguaya – project rules
+
+## About
+One-page landing site (linked from Instagram) for Restaurante Estação Araguaya, a family restaurant in Araguaya, Marechal Floriano, Espírito Santo, Brazil. Owners: Glaucia Christo and Fabiano Krebel. Founded 2006 as a burger/hot dog eatery; Brazilian buffet restaurant since 2014; eatery closed in 2020. Serves buffet and take-out marmitas.
+
+## Language
+- All website text: Brazilian Portuguese.
+- Talk to me (Fabiana) in English. I'm a beginner with Claude Code and the terminal (Windows, PowerShell in VS Code): explain simply, one step at a time.
+
+## Tech rules
+- Plain HTML, CSS and vanilla JavaScript. No frameworks, no build tools.
+- Hosting: Netlify free plan. Editable content (texts, prices, photos) stored in Netlify Blobs, read/written through Netlify Functions.
+- Admin page protected by a password stored ONLY in a Netlify environment variable (ADMIN_PASSWORD). Never ask me to paste passwords, tokens or secrets.
+- No videos on the site. Photos only (about 6-8), converted from HEIC to WebP (with JPG fallback if needed), resized and compressed. Original HEIC files must never be committed to Git.
+- Mobile-first: most visitors come from Instagram on phones. Keep the page light and fast.
+- Never deploy before the local test passes. Never commit or push unless I ask.
+
+## Design
+Brand colors: red and green (Italian heritage of the village), on a warm light background. Feel: warm, family, homemade food, clean and simple, not crowded.
+- Color inspiration from the restaurant's interior: deep red walls, a light green wall and exposed brick.
+- Use the restaurant's real red-and-white checkered (gingham) tablecloth pattern as a small accent only (for example thin dividers between sections), never as a full background.
+
+## Page sections
+Hero (name + photo), Sobre (family history), photos, buffet info, cardápio/prices, order form, hours, location (map link), Instagram link, and a small "Araguaya" section about the village.
+
+## Photos (in images/)
+- hero.webp: Hero (top of the page)
+- sobre.webp: Sobre section
+- buffet-polenta.webp, buffet-saladas.webp: Buffet section
+- marmita.webp: next to the order form
+- vila-estacao.webp, vila-eu-amo-araguaya.webp: the small "Araguaya" village section
+- A family photo (Glaucia, Fabiano, David) will be added to the Sobre section later.
+- Sizes: hero max 1400px wide and under 300 KB; others max 1000px wide and under 180 KB. Re-create from the HEIC originals in pictures/ if needed.
+
+## Marmita order form → WhatsApp
+- Every marmita includes arroz + macarrão.
+- Size: Média (1 meat) or Grande (2 meats).
+- Feijão (pick 1): caldo or tropeiro.
+- Prices: Média caldo R$ 22,00 · Média tropeiro R$ 25,00 · Grande caldo R$ 25,00 · Grande tropeiro R$ 30,00.
+- Meats: boi assado, costela de porco, peito de frango, frango assado.
+- Fritura (pick 1): batata frita or banana frita.
+- Salada (pick 1): alface, repolho, seleta de legumes, maionese.
+- Each marmita has a quantity. Customer can add several different marmitas to one order ("Adicionar ao pedido"), see the list and the total, then enter name and pickup time.
+- Button "Faça seu pedido" opens the owner's WhatsApp Business via a wa.me link with the full order already written (items, choices, subtotals, total, pickup time, name). Pickup only.
+- WhatsApp Business number for orders: +55 27 99995-1668 (wa.me format: 5527999951668). Keep it in one easy-to-change place in the code.
+
+## Admin page
+Password-protected admin.html where the owner can edit texts, the 4 prices, and swap photos (photos resized/compressed before saving).
