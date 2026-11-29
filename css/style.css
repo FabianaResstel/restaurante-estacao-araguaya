@@ -143,6 +143,7 @@ p { margin: 0 0 1em; }
   letter-spacing: 0.1em; text-transform: uppercase;
 }
 .prose p:last-child { margin-bottom: 0; }
+.heart { color: var(--red-dark); font-family: Arial, sans-serif; }
 
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
 
@@ -251,6 +252,7 @@ p { margin: 0 0 1em; }
 }
 .cart__name { font-weight: 800; }
 .cart__details { grid-column: 1; color: var(--muted); font-size: 0.95rem; }
+.cart__note { grid-column: 1; color: var(--muted); font-size: 0.9rem; font-style: italic; }
 .cart__price { grid-column: 2; grid-row: 1; font-weight: 800; text-align: right; white-space: nowrap; }
 .cart__remove {
   grid-column: 2; grid-row: 2; justify-self: end; align-self: start;
@@ -263,7 +265,8 @@ p { margin: 0 0 1em; }
 .field { margin-bottom: 18px; }
 .field label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 1.08rem; }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%; min-height: 52px; padding: 10px 14px;
   border: 2px solid var(--line); border-radius: var(--radius-sm);
   background-color: #fff; color: var(--text);
@@ -274,8 +277,10 @@ p { margin: 0 0 1em; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238f1d22' stroke-width='2.2'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center;
 }
+.field textarea { min-height: 0; resize: vertical; line-height: 1.4; }
 .field input:focus,
-.field select:focus { border-color: var(--green); }
+.field select:focus,
+.field textarea:focus { border-color: var(--green); }
 .field [aria-invalid="true"] { border-color: var(--red); background-color: #fffafa; }
 .field__note { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
 .order__footnote { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; text-align: center; }

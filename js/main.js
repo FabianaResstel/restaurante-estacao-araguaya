@@ -46,17 +46,36 @@
     return document.getElementById(id);
   }
 
+  // Sets text safely (DOM nodes, no innerHTML). Every "❤" becomes a
+  // <span class="heart">❤︎</span> so it renders as text in the brand color.
+  function setText(node, text) {
+    var parts = String(text).split(/❤[︎️]?/);
+    node.replaceChildren();
+    parts.forEach(function (part, i) {
+      if (i > 0) {
+        var heart = el("span", "heart", "❤︎");
+        heart.setAttribute("aria-hidden", "false");
+        node.appendChild(heart);
+      }
+      if (part) node.appendChild(document.createTextNode(part));
+    });
+  }
+
   /* ---------- Fill the page ---------- */
 
   function fillPage() {
     document.querySelectorAll("[data-text]").forEach(function (node) {
       var value = get(node.dataset.text);
-      if (typeof value === "string" && value) node.textContent = value;
+      if (typeof value === "string" && value) setText(node, value);
     });
 
     document.querySelectorAll("[data-paragraphs]").forEach(function (node) {
       var list = get(node.dataset.paragraphs) || [];
-      node.replaceChildren.apply(node, list.map(function (t) { return el("p", null, t); }));
+      node.replaceChildren.apply(node, list.map(function (t) {
+        var p = el("p");
+        setText(p, t);
+        return p;
+      }));
     });
 
     document.querySelectorAll("[data-photo]").forEach(function (img) {
@@ -68,7 +87,7 @@
 
     document.querySelectorAll("[data-caption]").forEach(function (node) {
       var photo = C.photos[node.dataset.caption];
-      if (photo && photo.caption) node.textContent = photo.caption;
+      if (photo && photo.caption) setText(node, photo.caption);
       else node.remove();
     });
 
@@ -113,7 +132,7 @@
     tropeiro: "Feijão tropeiro"
   };
 
-  var form, qtyInput, builderMsg, sendMsg, meat1, meat2;
+  var form, qtyInput, builderMsg, sendMsg, meat1, meat2, noteInput;
   var cart = [];
   var nextId = 1;
 
@@ -195,6 +214,7 @@
     form.querySelectorAll(".choice").forEach(function (fs) { fs.classList.remove("is-missing"); });
     [meat1, meat2].forEach(function (s) { s.value = ""; s.removeAttribute("aria-invalid"); });
     qtyInput.value = 1;
+    noteInput.value = "";
     updateMeatFields();
     updateBuilderPrice();
   }
@@ -209,7 +229,8 @@
       meats: meatSelects.map(function (s) { return s.value; }),
       fritura: checkedValue("fritura"),
       salada: checkedValue("salada"),
-      qty: getQty()
+      qty: getQty(),
+      note: noteInput.value.trim().replace(/\s+/g, " ")
     };
 
     var missing = [];
@@ -273,6 +294,7 @@
       li.appendChild(el("span", "cart__name", (index + 1) + ") " + itemTitle(item)));
       li.appendChild(el("span", "cart__price", formatBRL(item.unit * item.qty)));
       li.appendChild(el("span", "cart__details", itemDetails(item)));
+      if (item.note) li.appendChild(el("span", "cart__note", "Obs.: " + item.note));
       var btn = el("button", "cart__remove", "Remover");
       btn.type = "button";
       btn.setAttribute("aria-label", "Remover marmita " + (index + 1));
@@ -295,6 +317,7 @@
       if (item.qty > 1) line += " (" + formatBRL(item.unit) + " cada)";
       lines.push(line);
       lines.push(itemDetails(item));
+      if (item.note) lines.push("Obs.: " + item.note);
       lines.push("");
     });
     lines.push("Total: " + formatBRL(cartTotal()));
@@ -361,6 +384,7 @@
     sendMsg = $("send-msg");
     meat1 = $("meat-1");
     meat2 = $("meat-2");
+    noteInput = $("item-note");
 
     renderChips("opt-size", "size", "radio", Object.keys(SIZES).map(function (k) {
       return { value: k, label: SIZES[k].label, sub: SIZES[k].sub };

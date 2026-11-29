@@ -21,9 +21,9 @@ window.SITE_CONTENT = {
     eyebrow: "Desde 2006",
     title: "Nossa história",
     paragraphs: [
-      "Tudo começou em 2006, quando Glaucia Christo e Fabiano Krebel abriram uma lanchonete aqui em Araguaya.",
-      "Em 2014, a família deu um passo maior e abriu o restaurante, com buffet de comida caseira feita com carinho todos os dias. Em 2020, a lanchonete fechou as portas e toda a nossa dedicação passou a ser o restaurante.",
-      "Hoje servimos buffet e marmitas para retirada, sempre com aquele sabor de comida feita em casa. Seja bem-vindo à nossa mesa!"
+      "Tudo começou em 2006, quando abrimos uma lanchonete aqui em Araguaya.",
+      "Em 2014, demos um passo maior e abrimos o restaurante, com buffet de comida caseira feita com carinho todos os dias. Em 2020, decidimos fechar a lanchonete e nos dedicar só ao restaurante.",
+      "Hoje servimos buffet e marmitas para retirada, sempre com aquele sabor de comida feita em casa. Sejam bem-vindos à nossa mesa!"
     ]
   },
 
