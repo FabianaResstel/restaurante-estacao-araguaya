@@ -38,6 +38,8 @@ Hero (name + photo), Sobre (family history), photos, buffet info, cardápio/pric
 - Feijão (pick 1): caldo or tropeiro.
 - Prices: Média caldo R$ 22,00 · Média tropeiro R$ 25,00 · Grande caldo R$ 25,00 · Grande tropeiro R$ 30,00.
 - Meats: boi assado, costela de porco, peito de frango, frango assado.
+- Meats are chosen with dropdowns: Média has one ("Carne"); Grande has two ("1ª carne" and "2ª carne"). Any combination is allowed, including the same meat twice. Switching Grande → Média just hides the 2nd dropdown.
+- In the WhatsApp message: same meat twice → "Carnes: 2x boi assado"; different → "Carnes: boi assado, frango assado".
 - Fritura (pick 1): batata frita or banana frita.
 - Salada (pick 1): alface, repolho, seleta de legumes, maionese.
 - Each marmita has a quantity. Customer can add several different marmitas to one order ("Adicionar ao pedido"), see the list and the total, then enter name and pickup time.

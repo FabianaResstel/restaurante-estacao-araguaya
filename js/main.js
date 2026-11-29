@@ -1,0 +1,444 @@
+/*
+  Fills the page with the content from js/content.js
+  and runs the marmita order form (→ WhatsApp).
+*/
+(function () {
+  "use strict";
+
+  var C = window.SITE_CONTENT;
+  if (!C) {
+    console.error("SITE_CONTENT not found: check that js/content.js loads before js/main.js");
+    return;
+  }
+
+  /* ---------- Helpers ---------- */
+
+  function get(path) {
+    return path.split(".").reduce(function (obj, key) {
+      return obj == null ? undefined : obj[key];
+    }, C);
+  }
+
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  function formatBRL(value) {
+    // Intl uses a non-breaking space after "R$"; use a normal space instead.
+    return brl.format(value).replace(/ /g, " ");
+  }
+
+  function capitalize(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  // ["a", "b", "c"] → "a, b e c"
+  function joinPt(list) {
+    if (list.length < 2) return list.join("");
+    return list.slice(0, -1).join(", ") + " e " + list[list.length - 1];
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  /* ---------- Fill the page ---------- */
+
+  function fillPage() {
+    document.querySelectorAll("[data-text]").forEach(function (node) {
+      var value = get(node.dataset.text);
+      if (typeof value === "string" && value) node.textContent = value;
+    });
+
+    document.querySelectorAll("[data-paragraphs]").forEach(function (node) {
+      var list = get(node.dataset.paragraphs) || [];
+      node.replaceChildren.apply(node, list.map(function (t) { return el("p", null, t); }));
+    });
+
+    document.querySelectorAll("[data-photo]").forEach(function (img) {
+      var photo = C.photos[img.dataset.photo];
+      if (!photo || !photo.file) return;
+      if (img.getAttribute("src") !== photo.file) img.src = photo.file;
+      img.alt = photo.alt || "";
+    });
+
+    document.querySelectorAll("[data-caption]").forEach(function (node) {
+      var photo = C.photos[node.dataset.caption];
+      if (photo && photo.caption) node.textContent = photo.caption;
+      else node.remove();
+    });
+
+    // Family photo: only shown when a file is set
+    if (C.photos.family && C.photos.family.file) $("family-photo").hidden = false;
+
+    document.querySelectorAll("[data-price]").forEach(function (node) {
+      node.textContent = formatBRL(C.prices[node.dataset.price]);
+    });
+
+    document.querySelectorAll("[data-list]").forEach(function (node) {
+      node.textContent = capitalize(joinPt(get(node.dataset.list) || []));
+    });
+
+    var hours = $("hours-list");
+    C.hours.schedule.forEach(function (row) {
+      hours.appendChild(el("dt", null, row.days));
+      hours.appendChild(el("dd", null, row.time));
+    });
+
+    $("maps-link").href =
+      "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.address.mapsQuery);
+
+    document.querySelectorAll('[data-link="whatsapp"]').forEach(function (a) {
+      a.href = "https://wa.me/" + C.contact.whatsappNumber;
+    });
+    document.querySelectorAll('[data-link="instagram"]').forEach(function (a) {
+      a.href = C.contact.instagramUrl;
+    });
+
+    $("year").textContent = new Date().getFullYear();
+  }
+
+  /* ---------- Order form ---------- */
+
+  var SIZES = {
+    media: { label: "Média", meats: 1, sub: "1 carne" },
+    grande: { label: "Grande", meats: 2, sub: "2 carnes" }
+  };
+  var FEIJOES = {
+    caldo: "Feijão caldo",
+    tropeiro: "Feijão tropeiro"
+  };
+
+  var form, qtyInput, builderMsg, sendMsg, meat1, meat2;
+  var cart = [];
+  var nextId = 1;
+
+  function unitPrice(size, feijao) {
+    return C.prices[size + capitalize(feijao)]; // e.g. "grandeTropeiro"
+  }
+
+  function renderChips(containerId, name, type, options) {
+    var box = $(containerId);
+    options.forEach(function (opt) {
+      var label = el("label", "chip");
+      var input = document.createElement("input");
+      input.type = type;
+      input.name = name;
+      input.value = opt.value;
+      var span = el("span", null, opt.label);
+      if (opt.sub) span.appendChild(el("small", null, opt.sub));
+      label.appendChild(input);
+      label.appendChild(span);
+      box.appendChild(label);
+    });
+  }
+
+  function checkedValue(name) {
+    var input = form.querySelector('input[name="' + name + '"]:checked');
+    return input ? input.value : "";
+  }
+
+  // Selects that count for the current size: Média → 1, Grande → 2
+  function activeMeatSelects() {
+    return checkedValue("size") === "grande" ? [meat1, meat2] : [meat1];
+  }
+
+  function showMsg(node, text, kind) {
+    node.className = "form-msg" + (kind ? " is-" + kind : "");
+    node.replaceChildren();
+    if (text) node.textContent = text;
+  }
+
+  function getQty() {
+    var n = parseInt(qtyInput.value, 10);
+    if (isNaN(n)) n = 1;
+    return Math.min(20, Math.max(1, n));
+  }
+
+  function updateMeatFields() {
+    var size = checkedValue("size");
+    var grande = size === "grande";
+    $("meat-hint").textContent = !size
+      ? "(escolha o tamanho primeiro)"
+      : grande ? "(escolha 2, podem ser iguais)" : "(escolha 1)";
+    $("meat-1-label").textContent = grande ? "1ª carne" : "Carne";
+    $("meat-2-field").hidden = !grande;
+  }
+
+  function updateBuilderPrice() {
+    var size = checkedValue("size");
+    var feijao = checkedValue("feijao");
+    var box = $("builder-price");
+    box.replaceChildren();
+    if (!size || !feijao) {
+      box.textContent = "Escolha o tamanho e o feijão para ver o preço.";
+      return;
+    }
+    var unit = unitPrice(size, feijao);
+    var qty = getQty();
+    box.appendChild(document.createTextNode("Valor: "));
+    if (qty > 1) box.appendChild(document.createTextNode(qty + " × " + formatBRL(unit) + " = "));
+    box.appendChild(el("strong", null, formatBRL(unit * qty)));
+  }
+
+  function clearMissing(group) {
+    var fs = form.querySelector('.choice[data-group="' + group + '"]');
+    if (fs) fs.classList.remove("is-missing");
+  }
+
+  function resetBuilder() {
+    form.querySelectorAll(".choice input").forEach(function (i) { i.checked = false; });
+    form.querySelectorAll(".choice").forEach(function (fs) { fs.classList.remove("is-missing"); });
+    [meat1, meat2].forEach(function (s) { s.value = ""; s.removeAttribute("aria-invalid"); });
+    qtyInput.value = 1;
+    updateMeatFields();
+    updateBuilderPrice();
+  }
+
+  function addItem() {
+    var size = checkedValue("size");
+    var meatSelects = activeMeatSelects();
+    var item = {
+      id: nextId++,
+      size: size,
+      feijao: checkedValue("feijao"),
+      meats: meatSelects.map(function (s) { return s.value; }),
+      fritura: checkedValue("fritura"),
+      salada: checkedValue("salada"),
+      qty: getQty()
+    };
+
+    var missing = [];
+    function need(ok, group, text) {
+      var fs = form.querySelector('.choice[data-group="' + group + '"]');
+      fs.classList.toggle("is-missing", !ok);
+      if (!ok) missing.push({ fs: fs, text: text });
+    }
+    need(!!item.size, "size", "o tamanho");
+    need(!!item.feijao, "feijao", "o feijão");
+    meatSelects.forEach(function (s) {
+      s.setAttribute("aria-invalid", s.value ? "false" : "true");
+    });
+    var emptyMeats = item.meats.filter(function (m) { return !m; }).length;
+    var meatText = "a carne";
+    if (size === "grande") {
+      meatText = emptyMeats === 2 ? "as 2 carnes" : (item.meats[0] ? "a 2ª carne" : "a 1ª carne");
+    }
+    need(emptyMeats === 0, "meat", meatText);
+    need(!!item.fritura, "fritura", "a fritura");
+    need(!!item.salada, "salada", "a salada");
+
+    if (missing.length) {
+      showMsg(builderMsg, "Quase lá! Falta escolher " +
+        joinPt(missing.map(function (m) { return m.text; })) + ".", "error");
+      missing[0].fs.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    item.unit = unitPrice(item.size, item.feijao);
+    cart.push(item);
+    renderCart();
+    resetBuilder();
+    showMsg(builderMsg, "Marmita adicionada ao pedido! Monte outra ou finalize abaixo.", "ok");
+    if (cart.length === 1) showMsg(sendMsg, "");
+  }
+
+  function itemTitle(item) {
+    return item.qty + "x " + SIZES[item.size].label + " – " + FEIJOES[item.feijao];
+  }
+
+  function meatsText(meats) {
+    if (meats.length === 1) return "Carne: " + meats[0];
+    if (meats[0] === meats[1]) return "Carnes: 2x " + meats[0];
+    return "Carnes: " + meats.join(", ");
+  }
+
+  function itemDetails(item) {
+    return meatsText(item.meats) + " · Fritura: " + item.fritura + " · Salada: " + item.salada;
+  }
+
+  function cartTotal() {
+    return cart.reduce(function (sum, it) { return sum + it.unit * it.qty; }, 0);
+  }
+
+  function renderCart() {
+    var list = $("cart-list");
+    list.replaceChildren();
+    cart.forEach(function (item, index) {
+      var li = el("li", "cart__item");
+      li.appendChild(el("span", "cart__name", (index + 1) + ") " + itemTitle(item)));
+      li.appendChild(el("span", "cart__price", formatBRL(item.unit * item.qty)));
+      li.appendChild(el("span", "cart__details", itemDetails(item)));
+      var btn = el("button", "cart__remove", "Remover");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Remover marmita " + (index + 1));
+      btn.addEventListener("click", function () {
+        cart = cart.filter(function (it) { return it.id !== item.id; });
+        renderCart();
+        showMsg(builderMsg, "Marmita removida do pedido.", "info");
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    $("cart-empty").hidden = cart.length > 0;
+    $("cart-total").textContent = formatBRL(cartTotal());
+  }
+
+  function buildMessage(name, time) {
+    var lines = ["Olá! Gostaria de fazer um pedido:", ""];
+    cart.forEach(function (item, index) {
+      var line = (index + 1) + ") " + itemTitle(item) + " · " + formatBRL(item.unit * item.qty);
+      if (item.qty > 1) line += " (" + formatBRL(item.unit) + " cada)";
+      lines.push(line);
+      lines.push(itemDetails(item));
+      lines.push("");
+    });
+    lines.push("Total: " + formatBRL(cartTotal()));
+    lines.push("Retirada: " + time + " · Nome: " + name);
+    return lines.join("\n");
+  }
+
+  function onSubmit(event) {
+    event.preventDefault();
+    var nameInput = $("customer-name");
+    var timeSelect = $("pickup-time");
+    var name = nameInput.value.trim().replace(/\s+/g, " ");
+    var time = timeSelect.value;
+
+    nameInput.setAttribute("aria-invalid", name ? "false" : "true");
+    timeSelect.setAttribute("aria-invalid", time ? "false" : "true");
+
+    var problems = [];
+    if (!cart.length) problems.push("adicione pelo menos uma marmita (toque em “Adicionar ao pedido”)");
+    if (!name) problems.push("digite seu nome");
+    if (!time) problems.push("escolha o horário de retirada");
+
+    if (problems.length) {
+      showMsg(sendMsg, "Para enviar, " + joinPt(problems) + ".", "error");
+      if (!cart.length) $("add-item").scrollIntoView({ behavior: "smooth", block: "center" });
+      else if (!name) nameInput.focus();
+      else timeSelect.focus();
+      return;
+    }
+
+    var url = "https://wa.me/" + C.contact.whatsappNumber + "?text=" +
+      encodeURIComponent(buildMessage(name, time));
+    window.open(url, "_blank", "noopener");
+
+    // Fallback link in case the browser blocked the new tab
+    showMsg(sendMsg, "Abrimos o WhatsApp com seu pedido. Agora é só tocar em enviar! ", "ok");
+    var link = el("a", null, "Não abriu? Toque aqui.");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    sendMsg.appendChild(link);
+  }
+
+  function fillPickupTimes() {
+    var select = $("pickup-time");
+    var p = C.pickup;
+    function toMin(hhmm) {
+      var parts = hhmm.split(":");
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+    for (var m = toMin(p.firstTime); m <= toMin(p.lastTime); m += p.stepMinutes) {
+      var hh = String(Math.floor(m / 60)).padStart(2, "0");
+      var mm = String(m % 60).padStart(2, "0");
+      var opt = el("option", null, hh + ":" + mm);
+      opt.value = hh + ":" + mm;
+      select.appendChild(opt);
+    }
+  }
+
+  function setupOrderForm() {
+    form = $("pedido");
+    qtyInput = $("qty");
+    builderMsg = $("builder-msg");
+    sendMsg = $("send-msg");
+    meat1 = $("meat-1");
+    meat2 = $("meat-2");
+
+    renderChips("opt-size", "size", "radio", Object.keys(SIZES).map(function (k) {
+      return { value: k, label: SIZES[k].label, sub: SIZES[k].sub };
+    }));
+    renderChips("opt-feijao", "feijao", "radio", Object.keys(FEIJOES).map(function (k) {
+      return { value: k, label: FEIJOES[k] };
+    }));
+    function simple(list) {
+      return list.map(function (v) { return { value: v, label: capitalize(v) }; });
+    }
+    [meat1, meat2].forEach(function (select) {
+      C.menu.meats.forEach(function (m) {
+        var opt = el("option", null, capitalize(m));
+        opt.value = m;
+        select.appendChild(opt);
+      });
+    });
+    renderChips("opt-fritura", "fritura", "radio", simple(C.menu.frituras));
+    renderChips("opt-salada", "salada", "radio", simple(C.menu.saladas));
+    fillPickupTimes();
+
+    form.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t.name) return;
+      if (t.closest(".choice")) showMsg(builderMsg, "");
+      if (t.name === "size") updateMeatFields();
+      if (t.name === "size" || t.name === "feijao" || t.name === "fritura" || t.name === "salada") clearMissing(t.name);
+      if (t === meat1 || t === meat2) {
+        if (t.value) t.removeAttribute("aria-invalid");
+        var allMeats = activeMeatSelects().every(function (s) { return s.value; });
+        if (allMeats) clearMissing("meat");
+      }
+      if (t.id === "qty") qtyInput.value = getQty();
+      if (t.id === "customer-name" || t.id === "pickup-time") t.removeAttribute("aria-invalid");
+      updateBuilderPrice();
+    });
+
+    form.querySelectorAll(".qty__btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        qtyInput.value = Math.min(20, Math.max(1, getQty() + parseInt(btn.dataset.step, 10)));
+        updateBuilderPrice();
+      });
+    });
+    qtyInput.addEventListener("input", updateBuilderPrice);
+    qtyInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); qtyInput.blur(); }
+    });
+
+    $("add-item").addEventListener("click", addItem);
+    form.addEventListener("submit", onSubmit);
+
+    updateMeatFields();
+    updateBuilderPrice();
+    renderCart();
+  }
+
+  /* ---------- Sticky "Faça seu pedido" button (mobile) ---------- */
+
+  function setupSticky() {
+    var sticky = $("sticky-order");
+    if (!("IntersectionObserver" in window)) {
+      sticky.classList.remove("is-hidden");
+      return;
+    }
+    var visible = new Set();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      // Hide while the hero (has its own button) or the order form is on screen
+      sticky.classList.toggle("is-hidden", visible.size > 0);
+    });
+    observer.observe(document.querySelector(".hero"));
+    observer.observe($("pedido"));
+  }
+
+  fillPage();
+  setupOrderForm();
+  setupSticky();
+})();
