@@ -21,7 +21,7 @@ window.SITE_CONTENT = {
     eyebrow: "Desde 2006",
     title: "Nossa história",
     paragraphs: [
-      "Tudo começou em 2006, quando Glaucia Christo e Fabiano Krebel abriram uma pequena lanchonete de hambúrguer e cachorro-quente aqui em Araguaya.",
+      "Tudo começou em 2006, quando Glaucia Christo e Fabiano Krebel abriram uma lanchonete aqui em Araguaya.",
       "Em 2014, a família deu um passo maior e abriu o restaurante, com buffet de comida caseira feita com carinho todos os dias. Em 2020, a lanchonete fechou as portas e toda a nossa dedicação passou a ser o restaurante.",
       "Hoje servimos buffet e marmitas para retirada, sempre com aquele sabor de comida feita em casa. Seja bem-vindo à nossa mesa!"
     ]
@@ -63,8 +63,8 @@ window.SITE_CONTENT = {
   },
 
   address: {
-    line: "Rua Prest, 242, Araguaya, Marechal Floriano – ES",
-    mapsQuery: "Rua Prest, 242, Araguaya, Marechal Floriano - ES"
+    line: "Rua Preste, 242, Araguaya, Marechal Floriano – ES",
+    mapsQuery: "Rua Preste, 242, Araguaya, Marechal Floriano - ES"
   },
 
   contact: {

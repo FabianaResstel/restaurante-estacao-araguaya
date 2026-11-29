@@ -301,6 +301,9 @@ p { margin: 0 0 1em; }
 }
 .footer__links a:hover span { text-decoration: underline; }
 .footer__small { color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; margin: 0; }
+.footer__credit { margin: 20px 0 0; color: rgba(255, 255, 255, 0.6); font-size: 0.8rem; text-align: center; }
+.footer__credit a { display: inline-block; padding: 8px 2px; color: rgba(255, 255, 255, 0.85); text-underline-offset: 2px; }
+.footer__credit a:hover { color: #fff; }
 .footer :focus-visible { outline-color: #fff; }
 
 /* ---------- Sticky order button (mobile) ---------- */
