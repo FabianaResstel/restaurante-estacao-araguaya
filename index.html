@@ -172,6 +172,11 @@
               <div class="chips" id="opt-salada"></div>
             </fieldset>
 
+            <fieldset class="choice" data-group="extras">
+              <legend>Adicionais (opcional)</legend>
+              <div class="chips" id="opt-extras"></div>
+            </fieldset>
+
             <div class="qty-row">
               <label for="qty">6. Quantidade</label>
               <div class="qty">
@@ -191,10 +196,38 @@
 
             <button type="button" class="btn btn--green btn--block" id="add-item">Adicionar ao pedido</button>
 
+            <div class="drinks">
+              <h3>Bebidas (opcional)</h3>
+              <div class="field">
+                <label for="drink-type">Bebida</label>
+                <select id="drink-type">
+                  <option value="">Escolha a bebida</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="drink-flavor">Sabor</label>
+                <select id="drink-flavor" disabled>
+                  <option value="">Escolha a bebida primeiro</option>
+                </select>
+              </div>
+              <div class="qty-row">
+                <label for="drink-qty">Quantidade</label>
+                <div class="qty">
+                  <button type="button" class="qty__btn" data-step="-1" aria-label="Diminuir quantidade de bebidas">−</button>
+                  <input id="drink-qty" type="number" min="1" max="20" step="1" value="1" inputmode="numeric">
+                  <button type="button" class="qty__btn" data-step="1" aria-label="Aumentar quantidade de bebidas">+</button>
+                </div>
+              </div>
+              <p class="form-msg" id="drink-msg" aria-live="polite"></p>
+              <button type="button" class="btn btn--outline btn--block" id="add-drink">Adicionar bebida</button>
+            </div>
+
             <div class="cart" aria-labelledby="cart-title">
               <h3 id="cart-title">Seu pedido</h3>
               <p class="cart__empty" id="cart-empty">Nenhuma marmita adicionada ainda.</p>
               <ul class="cart__list" id="cart-list"></ul>
+              <p class="cart__subtitle" id="cart-drinks-title" hidden>Bebidas</p>
+              <ul class="cart__list" id="cart-drinks"></ul>
               <p class="cart__total"><span>Total</span> <strong id="cart-total" aria-live="polite">R$ 0,00</strong></p>
             </div>
 

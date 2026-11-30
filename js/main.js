@@ -133,11 +133,35 @@
   };
 
   var form, qtyInput, builderMsg, sendMsg, meat1, meat2, noteInput;
-  var cart = [];
+  var drinkType, drinkFlavor, drinkQty, drinkMsg;
+  var cart = [];   // marmitas
+  var drinks = []; // bebidas for the whole order
   var nextId = 1;
 
   function unitPrice(size, feijao) {
     return C.prices[size + capitalize(feijao)]; // e.g. "grandeTropeiro"
+  }
+
+  function lowerFirst(text) {
+    return text.charAt(0).toLowerCase() + text.slice(1);
+  }
+
+  // Adicionais ticked in the builder → [{ name, price }]
+  function selectedExtras() {
+    return Array.prototype.map.call(
+      form.querySelectorAll('input[name="extra"]:checked'),
+      function (input) { return C.menu.extras[Number(input.value)]; }
+    );
+  }
+
+  function sumPrices(list) {
+    return list.reduce(function (sum, x) { return sum + x.price; }, 0);
+  }
+
+  function clampQty(input) {
+    var n = parseInt(input.value, 10);
+    if (isNaN(n)) n = 1;
+    return Math.min(20, Math.max(1, n));
   }
 
   function renderChips(containerId, name, type, options) {
@@ -173,9 +197,7 @@
   }
 
   function getQty() {
-    var n = parseInt(qtyInput.value, 10);
-    if (isNaN(n)) n = 1;
-    return Math.min(20, Math.max(1, n));
+    return clampQty(qtyInput);
   }
 
   function updateMeatFields() {
@@ -197,7 +219,7 @@
       box.textContent = "Escolha o tamanho e o feijão para ver o preço.";
       return;
     }
-    var unit = unitPrice(size, feijao);
+    var unit = unitPrice(size, feijao) + sumPrices(selectedExtras());
     var qty = getQty();
     box.appendChild(document.createTextNode("Valor: "));
     if (qty > 1) box.appendChild(document.createTextNode(qty + " × " + formatBRL(unit) + " = "));
@@ -229,6 +251,7 @@
       meats: meatSelects.map(function (s) { return s.value; }),
       fritura: checkedValue("fritura"),
       salada: checkedValue("salada"),
+      extras: selectedExtras(),
       qty: getQty(),
       note: noteInput.value.trim().replace(/\s+/g, " ")
     };
@@ -260,7 +283,7 @@
       return;
     }
 
-    item.unit = unitPrice(item.size, item.feijao);
+    item.unit = unitPrice(item.size, item.feijao) + sumPrices(item.extras);
     cart.push(item);
     renderCart();
     resetBuilder();
@@ -282,8 +305,26 @@
     return meatsText(item.meats) + " · Fritura: " + item.fritura + " · Salada: " + item.salada;
   }
 
+  function extrasText(item) {
+    return "Adicionais: " + item.extras.map(function (x) { return lowerFirst(x.name); }).join(", ");
+  }
+
+  function drinkTitle(d) {
+    return d.qty + "x " + d.name + " – " + d.flavor;
+  }
+
   function cartTotal() {
-    return cart.reduce(function (sum, it) { return sum + it.unit * it.qty; }, 0);
+    var marmitas = cart.reduce(function (sum, it) { return sum + it.unit * it.qty; }, 0);
+    var bebidas = drinks.reduce(function (sum, d) { return sum + d.price * d.qty; }, 0);
+    return marmitas + bebidas;
+  }
+
+  function removeButton(label, onClick) {
+    var btn = el("button", "cart__remove", "Remover");
+    btn.type = "button";
+    btn.setAttribute("aria-label", label);
+    btn.addEventListener("click", onClick);
+    return btn;
   }
 
   function renderCart() {
@@ -294,20 +335,75 @@
       li.appendChild(el("span", "cart__name", (index + 1) + ") " + itemTitle(item)));
       li.appendChild(el("span", "cart__price", formatBRL(item.unit * item.qty)));
       li.appendChild(el("span", "cart__details", itemDetails(item)));
+      if (item.extras.length) li.appendChild(el("span", "cart__extras", extrasText(item)));
       if (item.note) li.appendChild(el("span", "cart__note", "Obs.: " + item.note));
-      var btn = el("button", "cart__remove", "Remover");
-      btn.type = "button";
-      btn.setAttribute("aria-label", "Remover marmita " + (index + 1));
-      btn.addEventListener("click", function () {
+      li.appendChild(removeButton("Remover marmita " + (index + 1), function () {
         cart = cart.filter(function (it) { return it.id !== item.id; });
         renderCart();
         showMsg(builderMsg, "Marmita removida do pedido.", "info");
-      });
-      li.appendChild(btn);
+      }));
       list.appendChild(li);
     });
-    $("cart-empty").hidden = cart.length > 0;
+
+    var drinkList = $("cart-drinks");
+    drinkList.replaceChildren();
+    drinks.forEach(function (d) {
+      var li = el("li", "cart__item");
+      li.appendChild(el("span", "cart__name", drinkTitle(d)));
+      li.appendChild(el("span", "cart__price", formatBRL(d.price * d.qty)));
+      li.appendChild(removeButton("Remover " + d.name + " " + d.flavor, function () {
+        drinks = drinks.filter(function (x) { return x !== d; });
+        renderCart();
+        showMsg(drinkMsg, "Bebida removida do pedido.", "info");
+      }));
+      drinkList.appendChild(li);
+    });
+    $("cart-drinks-title").hidden = drinks.length === 0;
+
+    $("cart-empty").hidden = cart.length > 0 || drinks.length > 0;
     $("cart-total").textContent = formatBRL(cartTotal());
+  }
+
+  /* ----- Bebidas ----- */
+
+  function fillDrinkFlavors() {
+    var drink = C.menu.drinks[drinkType.value];
+    drinkFlavor.replaceChildren();
+    var first = el("option", null, drink ? "Escolha o sabor" : "Escolha a bebida primeiro");
+    first.value = "";
+    drinkFlavor.appendChild(first);
+    if (drink) {
+      drink.flavors.forEach(function (f) {
+        var opt = el("option", null, f);
+        opt.value = f;
+        drinkFlavor.appendChild(opt);
+      });
+    }
+    drinkFlavor.disabled = !drink;
+  }
+
+  function addDrink() {
+    var drink = C.menu.drinks[drinkType.value];
+    var flavor = drinkFlavor.value;
+    drinkType.setAttribute("aria-invalid", drink ? "false" : "true");
+    if (drink) drinkFlavor.setAttribute("aria-invalid", flavor ? "false" : "true");
+    if (!drink || !flavor) {
+      showMsg(drinkMsg, drink ? "Escolha o sabor da bebida." : "Escolha a bebida e o sabor.", "error");
+      return;
+    }
+    var qty = clampQty(drinkQty);
+    // Same drink + flavor again → just add to its quantity
+    var same = drinks.filter(function (d) { return d.name === drink.name && d.flavor === flavor; })[0];
+    if (same) same.qty = Math.min(20, same.qty + qty);
+    else drinks.push({ name: drink.name, price: drink.price, flavor: flavor, qty: qty });
+
+    renderCart();
+    drinkType.value = "";
+    drinkType.removeAttribute("aria-invalid");
+    drinkFlavor.removeAttribute("aria-invalid");
+    fillDrinkFlavors();
+    drinkQty.value = 1;
+    showMsg(drinkMsg, "Bebida adicionada ao pedido!", "ok");
   }
 
   function buildMessage(name, time) {
@@ -317,9 +413,17 @@
       if (item.qty > 1) line += " (" + formatBRL(item.unit) + " cada)";
       lines.push(line);
       lines.push(itemDetails(item));
+      if (item.extras.length) lines.push(extrasText(item));
       if (item.note) lines.push("Obs.: " + item.note);
       lines.push("");
     });
+    if (drinks.length) {
+      lines.push("Bebidas:");
+      drinks.forEach(function (d) {
+        lines.push(drinkTitle(d) + " · " + formatBRL(d.price * d.qty));
+      });
+      lines.push("");
+    }
     lines.push("Total: " + formatBRL(cartTotal()));
     lines.push("Retirada: " + time + " · Nome: " + name);
     return lines.join("\n");
@@ -385,6 +489,10 @@
     meat1 = $("meat-1");
     meat2 = $("meat-2");
     noteInput = $("item-note");
+    drinkType = $("drink-type");
+    drinkFlavor = $("drink-flavor");
+    drinkQty = $("drink-qty");
+    drinkMsg = $("drink-msg");
 
     renderChips("opt-size", "size", "radio", Object.keys(SIZES).map(function (k) {
       return { value: k, label: SIZES[k].label, sub: SIZES[k].sub };
@@ -404,6 +512,26 @@
     });
     renderChips("opt-fritura", "fritura", "radio", simple(C.menu.frituras));
     renderChips("opt-salada", "salada", "radio", simple(C.menu.saladas));
+    renderChips("opt-extras", "extra", "checkbox", C.menu.extras.map(function (x, i) {
+      return { value: String(i), label: x.name, sub: "+ " + formatBRL(x.price) };
+    }));
+
+    C.menu.drinks.forEach(function (d, i) {
+      var opt = el("option", null, d.name + " – " + formatBRL(d.price));
+      opt.value = String(i);
+      drinkType.appendChild(opt);
+    });
+    drinkType.addEventListener("change", function () {
+      drinkType.removeAttribute("aria-invalid");
+      showMsg(drinkMsg, "");
+      fillDrinkFlavors();
+    });
+    drinkFlavor.addEventListener("change", function () {
+      drinkFlavor.removeAttribute("aria-invalid");
+      showMsg(drinkMsg, "");
+    });
+    $("add-drink").addEventListener("click", addDrink);
+
     fillPickupTimes();
 
     form.addEventListener("change", function (e) {
@@ -422,15 +550,19 @@
       updateBuilderPrice();
     });
 
+    // −/+ buttons change the quantity box next to them (marmita or bebida)
     form.querySelectorAll(".qty__btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        qtyInput.value = Math.min(20, Math.max(1, getQty() + parseInt(btn.dataset.step, 10)));
+        var input = btn.closest(".qty").querySelector("input");
+        input.value = Math.min(20, Math.max(1, clampQty(input) + parseInt(btn.dataset.step, 10)));
         updateBuilderPrice();
       });
     });
     qtyInput.addEventListener("input", updateBuilderPrice);
-    qtyInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); qtyInput.blur(); }
+    [qtyInput, drinkQty].forEach(function (input) {
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); input.blur(); }
+      });
     });
 
     $("add-item").addEventListener("click", addItem);

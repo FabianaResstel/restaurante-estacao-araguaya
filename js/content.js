@@ -84,7 +84,25 @@ window.SITE_CONTENT = {
   menu: {
     meats: ["boi assado", "costela de porco", "peito de frango", "frango assado"],
     frituras: ["batata frita", "banana frita"],
-    saladas: ["alface", "repolho", "seleta de legumes", "maionese"]
+    saladas: ["alface", "repolho", "seleta de legumes", "maionese"],
+
+    // Adicionais: optional, per marmita, each at most once. Price in reais.
+    extras: [
+      { name: "Peixe frito", price: 4 },
+      { name: "Linguiça de porco caseira (2 unid.)", price: 4 },
+      { name: "Ovo frito", price: 3 },
+      { name: "Macarrão caseiro", price: 2 },
+      { name: "Lasanha", price: 5 },
+      { name: "Salada de maçã", price: 2 }
+    ],
+
+    // Bebidas: optional, for the whole order. Price in reais.
+    drinks: [
+      { name: "Suco natural 500ml", price: 20, flavors: ["Laranja", "Manga", "Acerola", "Graviola", "Maracujá", "Goiaba"] },
+      { name: "Refrigerante lata", price: 8, flavors: ["Coca-Cola", "Guaraná", "Fanta Laranja", "Fanta Uva", "Sprite"] },
+      { name: "Refrigerante 600ml", price: 10, flavors: ["Guaraná", "Coca-Cola"] },
+      { name: "Refrigerante 2L", price: 18, flavors: ["Guaraná Antarctica", "Guaraná Kuat", "Coca-Cola"] }
+    ]
   },
 
   pickup: {

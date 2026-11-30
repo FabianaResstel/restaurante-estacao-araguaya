@@ -42,6 +42,10 @@ Hero (name + photo), Sobre (family history), photos, buffet info, cardápio/pric
 - In the WhatsApp message: same meat twice → "Carnes: 2x boi assado"; different → "Carnes: boi assado, frango assado".
 - Fritura (pick 1): batata frita or banana frita.
 - Salada (pick 1): alface, repolho, seleta de legumes, maionese.
+- Adicionais (optional, per marmita, each at most once, added to that marmita's price): Peixe frito R$ 4,00 · Linguiça de porco caseira (2 unid.) R$ 4,00 · Ovo frito R$ 3,00 · Macarrão caseiro R$ 2,00 · Lasanha R$ 5,00 · Salada de maçã R$ 2,00. Section "Adicionais (opcional)" between Salada and Observações.
+- Bebidas (optional, for the whole order, with flavor and quantity, removable from the cart): Suco natural 500ml R$ 20,00 (Laranja, Manga, Acerola, Graviola, Maracujá, Goiaba) · Refrigerante lata R$ 8,00 (Coca-Cola, Guaraná, Fanta Laranja, Fanta Uva, Sprite) · Refrigerante 600ml R$ 10,00 (Guaraná, Coca-Cola) · Refrigerante 2L R$ 18,00 (Guaraná Antarctica, Guaraná Kuat, Coca-Cola).
+- Adicionais and Bebidas names/prices live in SITE_CONTENT.menu.extras / menu.drinks (editable by admin later). At least 1 marmita is required; no drinks-only orders.
+- WhatsApp message: "Adicionais: ovo frito, lasanha" line under that marmita; a "Bebidas:" block (e.g. "2x Refrigerante lata – Coca-Cola · R$ 16,00") before the Total.
 - Each marmita has a quantity. Customer can add several different marmitas to one order ("Adicionar ao pedido"), see the list and the total, then enter name and pickup time.
 - Button "Faça seu pedido" opens the owner's WhatsApp Business via a wa.me link with the full order already written (items, choices, subtotals, total, pickup time, name). Pickup only.
 - WhatsApp Business number for orders: +55 27 99995-1668 (wa.me format: 5527999951668). Keep it in one easy-to-change place in the code.
