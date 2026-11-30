@@ -145,11 +145,11 @@ window.SITE_CONTENT = {
       alt: "Letreiro “Eu amo Araguaya” ao lado dos trilhos do trem",
       caption: "Eu ❤ Araguaya"
     },
-    // Family photo: leave "file" empty until the photo is ready.
+    // Family photo (Sobre section). Empty "file" hides it.
     family: {
-      file: "",
-      alt: "Glaucia, Fabiano e David",
-      caption: "Glaucia, Fabiano e David"
+      file: "images/foto-familia.webp",
+      alt: "Glaucia, Fabiano e David, de camisetas vermelhas com detalhes verdes do restaurante, sorrindo lado a lado no salão, com cortinas brancas e toalhas xadrez vermelhas ao fundo",
+      caption: "Glaucia e Fabiano, os proprietários, com o filho David"
     }
   }
 };

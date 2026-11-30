@@ -1,2 +1,5 @@
 # Original HEIC photos (any letter case) - never commit
 *.[hH][eE][iI][cC]
+
+# Original photos folder (HEIC, JPEG, etc.) - never commit
+pictures/
