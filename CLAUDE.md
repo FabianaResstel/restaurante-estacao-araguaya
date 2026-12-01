@@ -46,8 +46,10 @@ Hero (name + photo), Sobre (family history), photos, buffet info, cardápio/pric
 - Bebidas (optional, for the whole order, with flavor and quantity, removable from the cart): Suco natural 500ml R$ 20,00 (Laranja, Manga, Acerola, Graviola, Maracujá, Goiaba) · Refrigerante lata R$ 8,00 (Coca-Cola, Guaraná, Fanta Laranja, Fanta Uva, Sprite) · Refrigerante 600ml R$ 10,00 (Guaraná, Coca-Cola) · Refrigerante 2L R$ 18,00 (Guaraná Antarctica, Guaraná Kuat, Coca-Cola).
 - Adicionais and Bebidas names/prices live in SITE_CONTENT.menu.extras / menu.drinks (editable by admin later). At least 1 marmita is required; no drinks-only orders.
 - WhatsApp message: "Adicionais: ovo frito, lasanha" line under that marmita; a "Bebidas:" block (e.g. "2x Refrigerante lata – Coca-Cola · R$ 16,00") before the Total.
-- Each marmita has a quantity. Customer can add several different marmitas to one order ("Adicionar ao pedido"), see the list and the total, then enter name and pickup time.
-- Button "Faça seu pedido" opens the owner's WhatsApp Business via a wa.me link with the full order already written (items, choices, subtotals, total, pickup time, name). Pickup only.
+- Each marmita has a quantity. Customer can add several different marmitas to one order ("Adicionar ao pedido"), see the list and the total, then choose pickup or delivery and enter name and time.
+- Pickup AND delivery: "Retirada ou entrega" (Retirar no restaurante, default / Entrega). Entrega shows Área de entrega (radio), Endereço (required) and Ponto de referência (optional); the time label becomes "Horário de entrega". The cart shows a "Taxa de entrega" line ("Grátis" when 0) included in the total.
+- Delivery areas and fees live in SITE_CONTENT.delivery.areas (editable by admin later): Araguaya grátis · Até o campo de Santa Maria R$ 3,00. The buffet section shows a line built from this data ("Entregamos em Araguaya (grátis) e até o campo de Santa Maria (R$ 3,00).").
+- Button "Faça seu pedido" opens the owner's WhatsApp Business via a wa.me link with the full order already written (items, choices, subtotals, total, time, name). For Entrega, an "Entrega:" block (área, endereço, ponto de referência if filled, taxa de entrega) comes before the Total; the last line says "Retirada: …" or "Entrega: …" with the time and name.
 - WhatsApp Business number for orders: +55 27 99995-1668 (wa.me format: 5527999951668). Keep it in one easy-to-change place in the code.
 
 ## Admin page

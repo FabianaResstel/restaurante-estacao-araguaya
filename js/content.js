@@ -23,7 +23,7 @@ window.SITE_CONTENT = {
     paragraphs: [
       "Tudo começou em 2006, quando abrimos uma lanchonete aqui em Araguaya.",
       "Em 2014, demos um passo maior e abrimos o restaurante, com buffet de comida caseira feita com carinho todos os dias. Em 2020, decidimos fechar a lanchonete e nos dedicar só ao restaurante.",
-      "Hoje servimos buffet e marmitas para retirada, sempre com aquele sabor de comida feita em casa. Sejam bem-vindos à nossa mesa!"
+      "Hoje servimos buffet e marmitas para retirada ou entrega, sempre com aquele sabor de comida feita em casa. Sejam bem-vindos à nossa mesa!"
     ]
   },
 
@@ -39,9 +39,9 @@ window.SITE_CONTENT = {
   marmitas: {
     eyebrow: "Para levar",
     title: "Marmitas",
-    intro: "Monte sua marmita do seu jeito e retire no restaurante.",
+    intro: "Monte sua marmita do seu jeito: retire no restaurante ou receba em casa.",
     included: "Todas vêm com arroz e macarrão",
-    pickupOnly: "Somente retirada no restaurante."
+    orderModes: "Retirada no restaurante ou entrega."
   },
 
   araguaya: {
@@ -109,7 +109,16 @@ window.SITE_CONTENT = {
     firstTime: "11:00",
     lastTime: "14:30",
     stepMinutes: 15,
-    note: "Retirada de segunda a sexta até 14h; fins de semana e feriados até 14h30."
+    note: "Pedidos de segunda a sexta até 14h; fins de semana e feriados até 14h30."
+  },
+
+  // Entrega: areas and fee in reais (0 = grátis).
+  // Names starting with "Até" read as "até o campo..."; others as "em Araguaya".
+  delivery: {
+    areas: [
+      { name: "Araguaya", fee: 0 },
+      { name: "Até o campo de Santa Maria", fee: 3 }
+    ]
   },
 
   photos: {

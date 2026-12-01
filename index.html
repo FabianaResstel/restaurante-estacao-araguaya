@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Restaurante Estação Araguaya · Marechal Floriano – ES</title>
-  <meta name="description" content="Restaurante familiar de comida caseira em Araguaya, Marechal Floriano – ES. Buffet e marmitas para retirada. Faça seu pedido pelo WhatsApp.">
+  <meta name="description" content="Restaurante familiar de comida caseira em Araguaya, Marechal Floriano – ES. Buffet e marmitas para retirada ou entrega. Faça seu pedido pelo WhatsApp.">
   <meta name="theme-color" content="#6e141a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,7 @@
           <p class="eyebrow" data-text="buffet.eyebrow"></p>
           <h2 id="buffet-title" data-text="buffet.title"></h2>
           <div class="prose" data-paragraphs="buffet.paragraphs"></div>
+          <p class="delivery-line" id="delivery-line"></p>
         </div>
         <div class="photo-grid">
           <figure>
@@ -132,7 +133,7 @@
           <!-- ORDER FORM -->
           <form class="card order" id="pedido" novalidate>
             <h3>Monte sua marmita</h3>
-            <p class="order__hint">Escolha as opções e toque em “Adicionar ao pedido”. Você pode adicionar várias marmitas diferentes.</p>
+            <p class="order__hint">Escolha as opções e clique em “Adicionar ao pedido”. Você pode adicionar várias marmitas diferentes.</p>
 
             <fieldset class="choice" data-group="size">
               <legend>1. Tamanho</legend>
@@ -228,7 +229,28 @@
               <ul class="cart__list" id="cart-list"></ul>
               <p class="cart__subtitle" id="cart-drinks-title" hidden>Bebidas</p>
               <ul class="cart__list" id="cart-drinks"></ul>
+              <p class="cart__fee" id="cart-fee" hidden><span>Taxa de entrega</span> <strong id="cart-fee-value"></strong></p>
               <p class="cart__total"><span>Total</span> <strong id="cart-total" aria-live="polite">R$ 0,00</strong></p>
+            </div>
+
+            <fieldset class="choice order-choice" data-group="mode">
+              <legend>Retirada ou entrega</legend>
+              <div class="chips" id="opt-mode"></div>
+            </fieldset>
+
+            <div id="delivery-fields" hidden>
+              <fieldset class="choice order-choice" data-group="area">
+                <legend>Área de entrega</legend>
+                <div class="chips" id="opt-area"></div>
+              </fieldset>
+              <div class="field">
+                <label for="delivery-address">Endereço (rua e número)</label>
+                <input id="delivery-address" type="text" autocomplete="street-address" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="delivery-reference">Ponto de referência (opcional)</label>
+                <input id="delivery-reference" type="text" maxlength="100">
+              </div>
             </div>
 
             <div class="field">
@@ -237,7 +259,7 @@
             </div>
 
             <div class="field">
-              <label for="pickup-time">Horário de retirada</label>
+              <label for="pickup-time" id="time-label">Horário de retirada</label>
               <select id="pickup-time" required>
                 <option value="">Escolha o horário</option>
               </select>
@@ -247,7 +269,7 @@
             <p class="form-msg" id="send-msg" aria-live="polite"></p>
 
             <button type="submit" class="btn btn--red btn--lg btn--block">Faça seu pedido</button>
-            <p class="order__footnote">O WhatsApp abre com seu pedido já escrito. É só enviar! <span data-text="marmitas.pickupOnly"></span></p>
+            <p class="order__footnote">O WhatsApp abre com seu pedido já escrito. É só enviar! <span data-text="marmitas.orderModes"></span></p>
           </form>
         </div>
       </div>

@@ -145,6 +145,7 @@ p { margin: 0 0 1em; }
   letter-spacing: 0.1em; text-transform: uppercase;
 }
 .prose p:last-child { margin-bottom: 0; }
+.delivery-line { margin: 1em 0 0; font-weight: 700; }
 .heart { color: var(--red-dark); font-family: Arial, sans-serif; }
 
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
@@ -261,11 +262,11 @@ p { margin: 0 0 1em; }
 .cart__details { grid-column: 1; color: var(--muted); font-size: 0.95rem; }
 .cart__note { grid-column: 1; color: var(--muted); font-size: 0.9rem; font-style: italic; }
 .cart__price { grid-column: 2; grid-row: 1; font-weight: 800; text-align: right; white-space: nowrap; }
-.cart__remove {
-  grid-column: 2; grid-row: 2; justify-self: end; align-self: start;
-  min-height: 44px; padding: 0 4px; border: 0; background: none;
-  color: var(--red); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
-}
+.qty--cart { grid-column: 2; grid-row: 2 / span 3; justify-self: end; align-self: start; margin-top: 6px; }
+.qty--cart .qty__btn { width: 40px; height: 40px; font-size: 1.35rem; }
+.qty__value { min-width: 28px; text-align: center; font-weight: 800; }
+.cart__fee { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; font-weight: 700; }
+.cart__fee[hidden] { display: none; }
 .cart__total { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; font-size: 1.25rem; font-weight: 800; }
 .cart__total strong { color: var(--red-dark); font-size: 1.45rem; }
 

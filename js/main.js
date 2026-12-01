@@ -35,6 +35,21 @@
     return list.slice(0, -1).join(", ") + " e " + list[list.length - 1];
   }
 
+  // Delivery fee: 0 → "grátis", otherwise "R$ 3,00"
+  function feeText(fee) {
+    return fee ? formatBRL(fee) : "grátis";
+  }
+
+  // "Araguaya" → "em Araguaya (grátis)"; "Até o campo..." → "até o campo... (R$ 3,00)"
+  function areaPhrase(area) {
+    var place = /^até /i.test(area.name) ? lowerFirst(area.name) : "em " + area.name;
+    return place + " (" + feeText(area.fee) + ")";
+  }
+
+  function lowerFirst(text) {
+    return text.charAt(0).toLowerCase() + text.slice(1);
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -102,6 +117,8 @@
       node.textContent = capitalize(joinPt(get(node.dataset.list) || []));
     });
 
+    $("delivery-line").textContent = "Entregamos " + joinPt(C.delivery.areas.map(areaPhrase)) + ".";
+
     var hours = $("hours-list");
     C.hours.schedule.forEach(function (row) {
       hours.appendChild(el("dt", null, row.days));
@@ -140,10 +157,6 @@
 
   function unitPrice(size, feijao) {
     return C.prices[size + capitalize(feijao)]; // e.g. "grandeTropeiro"
-  }
-
-  function lowerFirst(text) {
-    return text.charAt(0).toLowerCase() + text.slice(1);
   }
 
   // Adicionais ticked in the builder → [{ name, price }]
@@ -231,9 +244,10 @@
     if (fs) fs.classList.remove("is-missing");
   }
 
+  // Clears the marmita builder only (keeps "Retirada ou entrega" choices)
   function resetBuilder() {
-    form.querySelectorAll(".choice input").forEach(function (i) { i.checked = false; });
-    form.querySelectorAll(".choice").forEach(function (fs) { fs.classList.remove("is-missing"); });
+    form.querySelectorAll(".choice:not(.order-choice) input").forEach(function (i) { i.checked = false; });
+    form.querySelectorAll(".choice:not(.order-choice)").forEach(function (fs) { fs.classList.remove("is-missing"); });
     [meat1, meat2].forEach(function (s) { s.value = ""; s.removeAttribute("aria-invalid"); });
     qtyInput.value = 1;
     noteInput.value = "";
@@ -313,18 +327,54 @@
     return d.qty + "x " + d.name + " – " + d.flavor;
   }
 
+  /* ----- Retirada ou entrega ----- */
+
+  function isDelivery() {
+    return checkedValue("mode") === "entrega";
+  }
+
+  // Chosen delivery area, or undefined (pickup or no area chosen yet)
+  function deliveryArea() {
+    return isDelivery() ? C.delivery.areas[checkedValue("area")] : undefined;
+  }
+
+  function deliveryFee() {
+    var area = deliveryArea();
+    return area ? area.fee : 0;
+  }
+
+  function updateDeliveryFields() {
+    var delivery = isDelivery();
+    $("delivery-fields").hidden = !delivery;
+    $("time-label").textContent = delivery ? "Horário de entrega" : "Horário de retirada";
+    renderCart();
+  }
+
   function cartTotal() {
     var marmitas = cart.reduce(function (sum, it) { return sum + it.unit * it.qty; }, 0);
     var bebidas = drinks.reduce(function (sum, d) { return sum + d.price * d.qty; }, 0);
-    return marmitas + bebidas;
+    return marmitas + bebidas + deliveryFee();
   }
 
-  function removeButton(label, onClick) {
-    var btn = el("button", "cart__remove", "Remover");
-    btn.type = "button";
-    btn.setAttribute("aria-label", label);
-    btn.addEventListener("click", onClick);
-    return btn;
+  // "− 2 +" control for a cart line (marmita or bebida).
+  // Changes line.qty (max 20); at 0 it calls onRemove instead.
+  function qtyControl(line, onRemove) {
+    function button(step, text, label) {
+      var btn = el("button", "qty__btn", text);
+      btn.type = "button";
+      btn.setAttribute("aria-label", label);
+      btn.addEventListener("click", function () {
+        line.qty = Math.min(20, line.qty + step);
+        if (line.qty === 0) onRemove();
+        renderCart();
+      });
+      return btn;
+    }
+    var box = el("div", "qty qty--cart");
+    box.appendChild(button(-1, "−", "Diminuir quantidade"));
+    box.appendChild(el("span", "qty__value", line.qty));
+    box.appendChild(button(1, "+", "Aumentar quantidade"));
+    return box;
   }
 
   function renderCart() {
@@ -337,9 +387,8 @@
       li.appendChild(el("span", "cart__details", itemDetails(item)));
       if (item.extras.length) li.appendChild(el("span", "cart__extras", extrasText(item)));
       if (item.note) li.appendChild(el("span", "cart__note", "Obs.: " + item.note));
-      li.appendChild(removeButton("Remover marmita " + (index + 1), function () {
+      li.appendChild(qtyControl(item, function () {
         cart = cart.filter(function (it) { return it.id !== item.id; });
-        renderCart();
         showMsg(builderMsg, "Marmita removida do pedido.", "info");
       }));
       list.appendChild(li);
@@ -351,14 +400,17 @@
       var li = el("li", "cart__item");
       li.appendChild(el("span", "cart__name", drinkTitle(d)));
       li.appendChild(el("span", "cart__price", formatBRL(d.price * d.qty)));
-      li.appendChild(removeButton("Remover " + d.name + " " + d.flavor, function () {
+      li.appendChild(qtyControl(d, function () {
         drinks = drinks.filter(function (x) { return x !== d; });
-        renderCart();
         showMsg(drinkMsg, "Bebida removida do pedido.", "info");
       }));
       drinkList.appendChild(li);
     });
     $("cart-drinks-title").hidden = drinks.length === 0;
+
+    var area = deliveryArea();
+    $("cart-fee").hidden = !isDelivery();
+    $("cart-fee-value").textContent = area ? capitalize(feeText(area.fee)) : "Escolha a área";
 
     $("cart-empty").hidden = cart.length > 0 || drinks.length > 0;
     $("cart-total").textContent = formatBRL(cartTotal());
@@ -406,7 +458,7 @@
     showMsg(drinkMsg, "Bebida adicionada ao pedido!", "ok");
   }
 
-  function buildMessage(name, time) {
+  function buildMessage(name, time, address, reference) {
     var lines = ["Olá! Gostaria de fazer um pedido:", ""];
     cart.forEach(function (item, index) {
       var line = (index + 1) + ") " + itemTitle(item) + " · " + formatBRL(item.unit * item.qty);
@@ -424,41 +476,67 @@
       });
       lines.push("");
     }
+    var area = deliveryArea();
+    if (area) {
+      lines.push("Entrega:");
+      lines.push("Área: " + area.name);
+      lines.push("Endereço: " + address);
+      if (reference) lines.push("Ponto de referência: " + reference);
+      lines.push("Taxa de entrega: " + capitalize(feeText(area.fee)));
+      lines.push("");
+    }
     lines.push("Total: " + formatBRL(cartTotal()));
-    lines.push("Retirada: " + time + " · Nome: " + name);
+    lines.push((area ? "Entrega: " : "Retirada: ") + time + " · Nome: " + name);
     return lines.join("\n");
+  }
+
+  function cleanText(input) {
+    return input.value.trim().replace(/\s+/g, " ");
   }
 
   function onSubmit(event) {
     event.preventDefault();
     var nameInput = $("customer-name");
     var timeSelect = $("pickup-time");
-    var name = nameInput.value.trim().replace(/\s+/g, " ");
+    var addressInput = $("delivery-address");
+    var name = cleanText(nameInput);
     var time = timeSelect.value;
+    var address = cleanText(addressInput);
+    var reference = cleanText($("delivery-reference"));
+    var delivery = isDelivery();
+    var areaFs = form.querySelector('.choice[data-group="area"]');
+    var missingArea = delivery && !deliveryArea();
+    var missingAddress = delivery && !address;
 
     nameInput.setAttribute("aria-invalid", name ? "false" : "true");
     timeSelect.setAttribute("aria-invalid", time ? "false" : "true");
+    addressInput.setAttribute("aria-invalid", missingAddress ? "true" : "false");
+    areaFs.classList.toggle("is-missing", missingArea);
 
     var problems = [];
-    if (!cart.length) problems.push("adicione pelo menos uma marmita (toque em “Adicionar ao pedido”)");
+    if (!cart.length) problems.push("adicione pelo menos uma marmita (clique em “Adicionar ao pedido”)");
+    if (missingArea) problems.push("escolha a área de entrega");
+    if (missingAddress) problems.push("digite o endereço");
     if (!name) problems.push("digite seu nome");
-    if (!time) problems.push("escolha o horário de retirada");
+    if (!time) problems.push("escolha o horário de " + (delivery ? "entrega" : "retirada"));
 
     if (problems.length) {
       showMsg(sendMsg, "Para enviar, " + joinPt(problems) + ".", "error");
       if (!cart.length) $("add-item").scrollIntoView({ behavior: "smooth", block: "center" });
+      else if (missingArea) areaFs.scrollIntoView({ behavior: "smooth", block: "center" });
+      else if (missingAddress) addressInput.focus();
       else if (!name) nameInput.focus();
       else timeSelect.focus();
       return;
     }
 
     var url = "https://wa.me/" + C.contact.whatsappNumber + "?text=" +
-      encodeURIComponent(buildMessage(name, time));
+      encodeURIComponent(buildMessage(name, time, address, reference));
     window.open(url, "_blank", "noopener");
 
     // Fallback link in case the browser blocked the new tab
-    showMsg(sendMsg, "Abrimos o WhatsApp com seu pedido. Agora é só tocar em enviar! ", "ok");
-    var link = el("a", null, "Não abriu? Toque aqui.");
+    showMsg(sendMsg, "Abrimos o WhatsApp com seu pedido. Agora é só clicar para enviar! ", "ok");
+    var link = el("a", null, "Não abriu? Clique aqui.");
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener";
@@ -532,12 +610,24 @@
     });
     $("add-drink").addEventListener("click", addDrink);
 
+    renderChips("opt-mode", "mode", "radio", [
+      { value: "retirada", label: "Retirar no restaurante" },
+      { value: "entrega", label: "Entrega" }
+    ]);
+    form.querySelector('input[name="mode"][value="retirada"]').checked = true;
+    renderChips("opt-area", "area", "radio", C.delivery.areas.map(function (a, i) {
+      return { value: String(i), label: a.name + " — " + feeText(a.fee) };
+    }));
+
     fillPickupTimes();
 
     form.addEventListener("change", function (e) {
       var t = e.target;
-      if (!t.name) return;
-      if (t.closest(".choice")) showMsg(builderMsg, "");
+      if (!t.name && !t.id) return;
+      if (t.closest(".choice:not(.order-choice)")) showMsg(builderMsg, "");
+      if (t.name === "mode" || t.name === "area") updateDeliveryFields();
+      if (t.name === "area") clearMissing("area");
+      if (t.id === "delivery-address" && t.value.trim()) t.removeAttribute("aria-invalid");
       if (t.name === "size") updateMeatFields();
       if (t.name === "size" || t.name === "feijao" || t.name === "fritura" || t.name === "salada") clearMissing(t.name);
       if (t === meat1 || t === meat2) {
