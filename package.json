@@ -1,0 +1,8 @@
+{
+  "name": "restaurante-estacao-araguaya",
+  "private": true,
+  "description": "Site do Restaurante Estação Araguaya. Only dependency: Netlify Blobs for the admin page.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

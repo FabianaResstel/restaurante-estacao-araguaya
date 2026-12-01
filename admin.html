@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração · Restaurante Estação Araguaya</title>
+  <meta name="theme-color" content="#6e141a">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <header class="admin-top">
+    <div class="container admin-top__inner">
+      <p class="admin-top__title">Administração do site</p>
+      <button type="button" class="admin-top__logout" id="logout" hidden>Sair</button>
+    </div>
+  </header>
+  <div class="gingham" aria-hidden="true"></div>
+
+  <main class="container admin">
+    <!-- LOGIN -->
+    <section class="card admin-login" id="login-screen" hidden>
+      <h1>Entrar</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="form-msg" id="login-msg" aria-live="polite"></p>
+        <button type="submit" class="btn btn--red btn--lg btn--block" id="login-btn">Entrar</button>
+      </form>
+    </section>
+
+    <p class="admin-loading" id="loading" aria-live="polite">Carregando…</p>
+
+    <!-- EDITOR (built by js/admin.js) -->
+    <form id="editor" hidden novalidate>
+      <p class="admin-intro">
+        Altere os textos, preços e fotos e depois toque em <strong>“Salvar alterações”</strong>, lá embaixo.
+        <a href="/" target="_blank" rel="noopener">Abrir o site</a>
+      </p>
+      <div id="sections"></div>
+
+      <div class="admin-save">
+        <p class="form-msg" id="save-msg" aria-live="polite"></p>
+        <button type="submit" class="btn btn--green btn--lg btn--block" id="save-btn">Salvar alterações</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="js/content.js"></script>
+  <script src="js/load-content.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

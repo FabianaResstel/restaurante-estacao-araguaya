@@ -1,0 +1,53 @@
+/* =========================================================
+   Admin page (admin.html). Reuses colors, buttons and
+   fields from style.css; only the layout lives here.
+   ========================================================= */
+
+.admin-top { background: var(--red-dark); color: #fff; }
+.admin-top__inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.admin-top__title { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.admin-top__logout {
+  min-height: 44px; padding: 0 18px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 999px;
+  background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+
+.admin { max-width: 720px; padding-top: 24px; padding-bottom: 40px; }
+.admin h1 { font-size: 2rem; }
+.admin-login { max-width: 420px; margin: 24px auto; }
+.admin-loading { text-align: center; color: var(--muted); font-weight: 700; }
+.admin-loading:empty { display: none; }
+.admin-intro { margin-bottom: 20px; }
+.admin-intro a { font-weight: 800; white-space: nowrap; }
+
+/* One card per section */
+.admin-section { margin-bottom: 20px; }
+.admin-section h2 { font-size: 1.6rem; margin-bottom: 0.4em; }
+.admin-section__note { color: var(--muted); font-size: 0.95rem; }
+.admin-subtitle { margin: 4px 0 12px; font-weight: 800; color: var(--green-dark); }
+
+/* Price input with "R$" in front */
+.price-input { position: relative; }
+.price-input::before {
+  content: "R$"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-weight: 700; pointer-events: none;
+}
+.field .price-input input { padding-left: 48px; max-width: 200px; }
+
+/* Photos */
+.photo-edit { padding: 16px 0 6px; border-top: 2px solid var(--line); }
+.photo-edit:first-of-type { border-top: 0; padding-top: 4px; }
+.photo-edit__img {
+  width: 100%; max-width: 320px; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--radius-sm); background: var(--brick-soft); margin-bottom: 12px;
+}
+.photo-edit .btn { margin-bottom: 12px; }
+.photo-edit .btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* Save button stays visible at the bottom of the screen */
+.admin-save {
+  position: sticky; bottom: 0; z-index: 5;
+  margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(251, 246, 238, 0.96); border-top: 2px solid var(--line);
+}
+.admin-save .form-msg { margin-bottom: 10px; }
+.admin-save .btn:disabled { opacity: 0.6; cursor: wait; }

@@ -6,6 +6,12 @@
       "runtimeExecutable": "py",
       "runtimeArgs": ["-m", "http.server", "5500", "--bind", "127.0.0.1"],
       "port": 5500
+    },
+    {
+      "name": "netlify-dev",
+      "runtimeExecutable": "netlify.cmd",
+      "runtimeArgs": ["dev", "--offline", "--port", "8888"],
+      "port": 8888
     }
   ]
 }

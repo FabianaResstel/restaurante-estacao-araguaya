@@ -3,3 +3,12 @@
 
 # Original photos folder (HEIC, JPEG, etc.) - never commit
 pictures/
+
+# Local Netlify folder
+.netlify/
+
+# Installed packages (npm install)
+node_modules/
+
+# Local secrets (test ADMIN_PASSWORD for netlify dev) - never commit
+.env

@@ -53,4 +53,24 @@ Hero (name + photo), Sobre (family history), photos, buffet info, cardápio/pric
 - WhatsApp Business number for orders: +55 27 99995-1668 (wa.me format: 5527999951668). Keep it in one easy-to-change place in the code.
 
 ## Admin page
-Password-protected admin.html where the owner can edit texts, the 4 prices, and swap photos (photos resized/compressed before saving).
+Password-protected admin.html (noindex, not linked from the site) where the owner edits texts, marmita prices, adicionais/bebidas prices, delivery fees, and swaps photos. Adding/removing menu items is NOT in the admin: do that in js/content.js.
+
+How it works:
+- js/content.js is the master copy and the fallback. The admin saves only the editable values (JSON) in Netlify Blobs (store "content", key "site").
+- js/load-content.js (used by index.html and admin.html) fetches GET /api/content and merges it over SITE_CONTENT: only keys that exist in content.js, same type; paragraph lists replaced; item lists keep their size (items with "name" matched by name, others by position). If the fetch fails, times out (3 s) or returns 404, the site uses content.js as is.
+- The delivery line ("Entregamos em…") is built from the delivery fees; address.mapsQuery is set from address.line on save.
+- Photos: resized in the browser (max 1600px, WebP 0.8, JPEG fallback when the browser can't make WebP), uploaded to Blobs store "photos" with a new key each time, served by GET /api/photo/<key> with a 1-year cache. A new photo goes live only after "Salvar alterações".
+- Password: ADMIN_PASSWORD environment variable on Netlify, checked only in the functions (header x-admin-password, URL-encoded). Wrong password → 401 after 1 s. The browser keeps it only in sessionStorage.
+
+Files: netlify.toml (publish ".", no build), package.json (@netlify/blobs), netlify/functions/content.mjs, photo.mjs, login.mjs, netlify/lib/admin.mjs (shared password check), admin.html, js/admin.js, css/admin.css.
+
+Routes:
+- GET /api/content (Cache-Control: no-store; 404 if nothing saved) · POST /api/content 🔒 (JSON object, max 100 KB)
+- POST /api/photo?slot=<name> 🔒 (image/webp or image/jpeg, max 1.5 MB) → { url } · GET /api/photo/<key>
+- POST /api/login 🔒 → 204 or 401
+
+Test locally (the Python preview server has no /api, so the site just uses content.js there):
+1. `npm install` (once).
+2. Create a `.env` file (git-ignored) with a local TEST password: `ADMIN_PASSWORD=some-test-password`. Never the real one.
+3. `netlify dev` → open http://localhost:8888 (site) and http://localhost:8888/admin.html. Local Blobs data is kept in .netlify/ (git-ignored).
+On Netlify: set ADMIN_PASSWORD in Site configuration → Environment variables before using the admin.

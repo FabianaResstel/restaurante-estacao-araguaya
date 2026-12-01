@@ -1,5 +1,6 @@
 /*
-  Fills the page with the content from js/content.js
+  Fills the page with the content from js/content.js (plus any changes
+  saved on the admin page, see js/load-content.js)
   and runs the marmita order form (→ WhatsApp).
 */
 (function () {
@@ -684,7 +685,14 @@
     observer.observe($("pedido"));
   }
 
-  fillPage();
-  setupOrderForm();
-  setupSticky();
+  function start() {
+    fillPage();
+    setupOrderForm();
+    setupSticky();
+  }
+
+  // Use the content saved by the admin page (if any), then fill the page.
+  // If loading fails, js/content.js is used as it is.
+  if (window.loadSiteContent) window.loadSiteContent(3000).then(start);
+  else start();
 })();

@@ -1,0 +1,4 @@
+# Static site: no build step, files are published as they are.
+[build]
+  publish = "."
+  functions = "netlify/functions"
